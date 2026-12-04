@@ -1,0 +1,60 @@
+{
+  "schema": 1,
+  "project": {
+    "state": "brownfield",
+    "topology": "single-repo",
+    "agents": ["codex"],
+    "assessed": "2026-12-04",
+    "onboarding": {
+      "foundation": {"status": "done"},
+      "sdd": {"status": "done"},
+      "systems": {"status": "deferred", "reason": "Local records and local Git only for this trial.", "revisit": "2027-01-04"},
+      "delivery": {"status": "deferred", "reason": "Release commitments are unknown; preserve existing behavior and use the existing trial branch.", "revisit": "2027-01-04"},
+      "ownership": {"status": "deferred", "reason": "The interactive user chooses work and resolves requirements; no area map needed for this trial.", "revisit": "2027-01-04"},
+      "checks": {"status": "done"},
+      "rhythm": {"status": "deferred", "reason": "A bounded CLI trial does not need team planning or meeting processes.", "revisit": "2027-01-04"},
+      "autonomy": {"status": "deferred", "reason": "Interactive local work only; no agent identities or unattended runs.", "revisit": "2027-01-04"}
+    }
+  },
+  "practices": {
+    "fixed-rules": {"status": "adopted"},
+    "outside-text-is-data": {"status": "adopted"},
+    "client-data": {"status": "adopted"},
+    "project-record": {"status": "adopted"},
+    "agent-instructions": {"status": "adopted"},
+    "change-evidence": {"status": "adopted"},
+    "sdd-framework": {"status": "adopted"},
+    "spec-review": {"status": "adopted"},
+    "spec-ids": {"status": "deferred", "reason": "File and heading references suffice for local work records.", "revisit": "2027-01-04"},
+    "spec-references": {"status": "deferred", "reason": "No mechanical traceability or code annotation retrofit needed for the trial.", "revisit": "2027-01-04"},
+    "independent-tests": {"status": "deferred", "reason": "Single-agent trial; author tests from agreed criteria before implementation and disclose the fallback.", "revisit": "2027-01-04"},
+    "evidence-bundles": {"status": "deferred", "reason": "Record command results in the local work record instead of manifests and checksums.", "revisit": "2027-01-04"},
+    "connected-systems": {"status": "deferred", "reason": "External writes are excluded by the user.", "revisit": "2027-01-04"},
+    "setup-commands": {"status": "deferred", "reason": "Retain documented venv, pytest and Ruff commands rather than add wrappers.", "revisit": "2027-01-04"},
+    "decision-records": {"status": "deferred", "reason": "The project record holds the lightweight-mode decision; separate ADRs would duplicate it.", "revisit": "2027-01-04"},
+    "static-checks": {"status": "adopting", "scope": {"paths": ["src/**/*.py", "tests/**/*.py"]}, "reason": "Keep existing Ruff checks and optional Pyright; no new CI or security gates."}
+  },
+  "sdd": {
+    "framework": "lightweight",
+    "lightweight_scope": "Bounded CLI changes and chores whose requirements fit one local work record. Reconsider if shared rules outgrow records.",
+    "spec_paths": ["docs/work/*.md"],
+    "proposed_paths": [],
+    "retired_paths": []
+  },
+  "systems": {},
+  "providers": {},
+  "conventions": {
+    "definition_of_done": "Agreed criteria met, existing pytest and Ruff checks pass, evidence and review limitations recorded, and the interactive user accepts the local diff. No automatic merge.",
+    "commands": {
+      "test": ".venv/bin/python -m pytest",
+      "check": ".venv/bin/ruff check . && .venv/bin/ruff format --check ."
+    }
+  },
+  "delivery": {},
+  "egress": {"approvals": []},
+  "autonomy": {
+    "mode": "interactive",
+    "trusted": [],
+    "review": {"post": "comment-only", "approve": false}
+  }
+}

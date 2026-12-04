@@ -119,6 +119,11 @@ def build_parser() -> argparse.ArgumentParser:
     )
     style.add_argument("--title", default=None, metavar="TEXT", help="HTML page title")
 
+    parser.add_argument(
+        "--exit-code",
+        action="store_true",
+        help="return 1 for differences, 0 for none (input/argument errors remain 2)",
+    )
     parser.add_argument("--version", action="version", version=f"lucidiff {__version__}")
     return parser
 
@@ -161,6 +166,23 @@ def _load_patch(args: argparse.Namespace, parser: argparse.ArgumentParser) -> Pa
     )
 
 
+def _binary_files_differ(old_path: str | None, new_path: str | None) -> bool:
+    """Compare binary bytes for exit status without changing their rendered marker.
+
+    A missing side is an addition/deletion. Read in blocks without file-stat
+    caching; input errors propagate to the CLI's existing error handler.
+    """
+    if old_path is None or new_path is None:
+        return True
+    with open(old_path, "rb") as old, open(new_path, "rb") as new:
+        while True:
+            old_block, new_block = old.read(65536), new.read(65536)
+            if old_block != new_block:
+                return True
+            if not old_block:
+                return False
+
+
 def main(argv: list[str] | None = None) -> int:
     parser = build_parser()
     args = parser.parse_args(argv)
@@ -188,6 +210,15 @@ def main(argv: list[str] | None = None) -> int:
 
     try:
         patch = _load_patch(args, parser)
+        # Match the existing rendering decision, including metadata-only changes.
+        has_renderable_changes = any(
+            f.hunks or f.is_binary or f.status is not Status.MODIFIED for f in patch.files
+        )
+        has_changes = has_renderable_changes
+        if args.exit_code and not args.demo and not args.patch and args.old and args.new:
+            for file in patch.files:
+                if file.is_binary:
+                    has_changes = _binary_files_differ(file.old_path, file.new_path)
     except OSError as exc:
         parser.exit(2, f"lucidiff: {exc}\n")  # NoReturn
 
@@ -195,7 +226,7 @@ def main(argv: list[str] | None = None) -> int:
 
     # A file with no hunks is still worth showing when the change is a rename,
     # a chmod or a binary swap; a plain modification with no hunks is nothing.
-    if not any(f.hunks or f.is_binary or f.status is not Status.MODIFIED for f in patch.files):
+    if not has_renderable_changes:
         sys.stderr.write("lucidiff: no changes\n")
         return 0
 
@@ -217,7 +248,7 @@ def main(argv: list[str] | None = None) -> int:
             # here so the interpreter does not print "Exception ignored" at exit.
             with contextlib.suppress(OSError):
                 sys.stdout.close()
-    return 0
+    return int(args.exit_code and has_changes)
 
 
 if __name__ == "__main__":  # pragma: no cover

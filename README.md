@@ -79,6 +79,20 @@ git show HEAD | .venv/bin/lucidiff -f html -o review.html
 | `--no-word-diff` | Disable intra-line highlighting |
 | `--no-summary` | Hide the summary header |
 | `--color` | `auto` (default), `always`, `never` — `NO_COLOR` is honoured |
+| `--exit-code` | Return `1` for differences, `0` for none; input/argument errors remain `2` |
+
+Without `--exit-code`, successful commands return `0` whether differences exist
+or not. With it, text changes and metadata-only changes (including renames,
+copies, mode changes, and empty added/deleted files) return `1`. Output is
+unchanged in ANSI and HTML, including when written to a file.
+
+Two binary files are compared by bytes for the exit status: identical bytes
+return `0`, differing bytes return `1`. The existing binary marker is still
+rendered in either case. Binary-difference records in a patch count as changes.
+The demo contains changes and returns `1`. Piped stdin and `--patch -` follow the
+same rules as patch files; empty input or a patch with no recognized changes
+returns `0`. Existing permissive patch parsing and text comparison rules apply.
+Unreadable inputs and invalid arguments remain errors, distinct from differences.
 
 Colour is off automatically whenever the destination is not a terminal — both
 `lucidiff a b > out.txt` and `lucidiff a b -o out.txt` give you clean text.
